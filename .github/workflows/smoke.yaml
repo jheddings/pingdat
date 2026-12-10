@@ -31,11 +31,8 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
 
-      - name: Setup just
-        uses: extractions/setup-just@v4
-
       - name: Install dependencies
-        run: uv sync --all-extras
+        run: uv sync --all-extras --locked
 
       - name: Run smoke checks
-        run: just smoke
+        run: uvx --from rust-just==1.59.0 just smoke

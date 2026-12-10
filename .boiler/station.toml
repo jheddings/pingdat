@@ -14,7 +14,7 @@
 [tools]
 python = "3.14"
 uv = "0.13.13"
-just = "1"
+just = "1.59.0"
 # pyright runs on Node.
 node = "22"
 
@@ -25,7 +25,7 @@ node = "22"
 
 [tasks.setup]
 description = "Install the project and its dev tools"
-run = "uv sync --all-extras"
+run = "uv sync --all-extras --locked"
 
 [tasks.smoke]
 description = "The CI preflight: hygiene hooks, format, lint, types, unit tests"

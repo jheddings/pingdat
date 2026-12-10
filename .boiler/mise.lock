@@ -5,7 +5,7 @@ lockfile_version = 4
 [[tools.just]]
 version = "1.59.0"
 backend = "aqua:casey/just"
-specifiers = ["1"]
+specifiers = ["1.59.0"]
 
 [tools.just."platforms.linux-arm64"]
 checksum = "sha256:23871b1702bfd550fb5f901778fd4290ecf2ee034a45a889fbe96d89b188086d"
