@@ -1,20 +1,21 @@
+# Fast preflight on every change: hygiene hooks, format, lint, types and unit
+# tests, via `just smoke`. Tests that reach real hosts are left out; run them
+# with `just test-live`.
 ---
-name: Unit Tests
+name: smoke
 
 "on":
-
   push:
     branches: [main]
   pull_request:
     branches: [main]
 
 jobs:
-  unit_test:
-
+  smoke:
+    name: smoke (${{ matrix.python-version }})
     runs-on: ubuntu-latest
 
     strategy:
-      max-parallel: 3
       fail-fast: false
       matrix:
         python-version:
@@ -30,8 +31,11 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
 
-      - name: Install build dependencies
+      - name: Setup just
+        uses: extractions/setup-just@v4
+
+      - name: Install dependencies
         run: uv sync --all-extras
 
-      - name: Run unit tests
-        run: uv run pytest -m "not network" tests/
+      - name: Run smoke checks
+        run: just smoke
