@@ -76,10 +76,12 @@ testpaths = ["tests"]
 python_files = ["test_*.py"]
 python_classes = ["Test*"]
 python_functions = ["test_*"]
+# tests marked `network` reach real hosts; run them with `just test-live`
 addopts = [
     "-v",
     "--strict-markers",
     "--tb=short",
+    "-m", "not network",
 ]
 markers = [
     "network: tests that require an active network",
