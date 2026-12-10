@@ -8,26 +8,26 @@ repos:
       - id: check-toml
       - id: trailing-whitespace
 
-  - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: "v0.12.11"
+  # ruff and pyright run from uv.lock, so these hooks use the same versions
+  # as `just check`, CI, and the Station
+  - repo: local
     hooks:
       - id: ruff-format
-        args: ["--check"]
+        name: ruff format
+        entry: uv run ruff format --check
+        language: system
+        types_or: [python, pyi]
       - id: ruff-check
-
-  - repo: https://github.com/RobertCraigie/pyright-python
-    rev: "v1.1.390"
-    hooks:
+        name: ruff check
+        entry: uv run ruff check
+        language: system
+        types_or: [python, pyi]
       - id: pyright
-        additional_dependencies:
-          - click>=8.3.1
-          - gitpython>=3.1.45
-          - ping3>=5.1.5
-          - prometheus-client>=0.24.1
-          - pydantic>=2.12.5
-          - pytest>=8.0.0
-          - pyyaml>=6.0.3
-          - requests>=2.32.5
+        name: pyright
+        entry: uv run pyright src tests
+        language: system
+        types: [python]
+        pass_filenames: false
 
   - repo: https://github.com/adrienverge/yamllint.git
     rev: "v1.32.0"
