@@ -13,14 +13,23 @@
 
 [tools]
 python = "3.14"
-uv = "0.13.9"
+uv = "0.13.13"
+just = "1.59.0"
 # pyright runs on Node.
 node = "22"
 
-# A task tagged "check" is one the factory runs itself on every change and
-# holds the work to. This repository's CI already runs these on every pull
-# request, so none is tagged: each is a command, which a hand runs when it
-# chooses, and a Fitter may show a fault with any of them.
+# No task is tagged: this repository gets no Proof, and its CI runs `just
+# smoke` on every pull request. Each task is a command a hand runs when it
+# chooses. Tests marked `network` send real pings, which a Station cannot, so
+# pytest leaves them out by default (see addopts in pyproject.toml).
+
+[tasks.setup]
+description = "Install the project and its dev tools"
+run = "uv sync --all-extras --locked"
+
+[tasks.smoke]
+description = "The CI preflight: hygiene hooks, format, lint, types, unit tests"
+run = "just smoke"
 
 [tasks.format]
 description = "ruff format, changing nothing"
@@ -35,5 +44,5 @@ description = "pyright"
 run = "uv run pyright src tests"
 
 [tasks.test]
-description = "The pytest suite"
+description = "The pytest suite, without the network tests"
 run = "uv run pytest tests"

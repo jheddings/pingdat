@@ -32,6 +32,15 @@ check: setup
 test: setup
   uv run coverage run "--source={{srcdir}}" -m pytest "{{basedir}}/tests"
 
+# run the tests that reach real hosts (ICMP to localhost and public addresses)
+test-live: setup
+  uv run pytest -m network "{{basedir}}/tests"
+
+# fast preflight that CI runs: hygiene, format, lint, types, unit tests
+smoke:
+  uv run pre-commit run --all-files --show-diff-on-failure
+  uv run pytest "{{basedir}}/tests"
+
 # full static checks and unit tests
 preflight: check test
 
