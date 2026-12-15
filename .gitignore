@@ -22,3 +22,6 @@ lib
 tmp
 site
 htmlcov
+
+# editor swap files
+*.swp
