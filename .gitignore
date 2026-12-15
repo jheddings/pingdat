@@ -25,3 +25,4 @@ htmlcov
 
 # editor swap files
 *.swp
+*.swo
