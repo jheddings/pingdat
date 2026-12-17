@@ -18,8 +18,10 @@ just = "1.59.0"
 # pyright runs on Node.
 node = "22"
 
-# No task is tagged: this repository gets no Proof, and its CI runs `just
-# smoke` on every pull request. Each task is a command a hand runs when it
+# The smoke task is tagged "proof": a Proof runs it at each head of a pull
+# request that carries boiler:proof. Pull requests are on Forgejo, where no CI
+# runs, so the Proof is their only check. GitHub's smoke workflow runs on main
+# after the mirror pushes it. Each task is also a command a hand may run when it
 # chooses. Tests marked `network` send real pings, which a Station cannot, so
 # pytest leaves them out by default (see addopts in pyproject.toml).
 
@@ -30,6 +32,7 @@ run = "uv sync --all-extras --locked"
 [tasks.smoke]
 description = "The CI preflight: hygiene hooks, format, lint, types, unit tests"
 run = "just smoke"
+tags = ["proof"]
 
 [tasks.format]
 description = "ruff format, changing nothing"

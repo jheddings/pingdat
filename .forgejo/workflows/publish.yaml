@@ -1,0 +1,40 @@
+# Build the image and push it to zot as latest and as a tag unique to the run.
+# lcars pins latest by digest (flux/pingdat), and Renovate bumps that pin.
+#
+# Forgejo reads .forgejo/workflows and ignores .github/workflows when this
+# directory exists. The workflows in .github run on the GitHub mirror: the
+# smoke check on main, and a version tag's release.
+---
+name: publish
+"on":
+  push:
+    branches: [main]
+  workflow_dispatch:
+jobs:
+  publish:
+    runs-on: lcars-build
+    steps:
+      # Pinned by commit: it runs beside the push login. v6.1.0.
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+      # BuildKit may be restarting (an update, a node drain): give it a minute.
+      - name: Wait for BuildKit
+        run: |
+          for i in $(seq 1 12); do
+            buildctl debug workers >/dev/null 2>&1 && exit 0
+            echo "BuildKit not ready, waiting"; sleep 5
+          done
+          buildctl debug workers
+      # One quoted name= field: buildctl reads --output into a map, so a second
+      # name= would replace the first. The sha tag is unique per run, so a
+      # re-run never strips the tag from a digest lcars pins. amd64 only: every
+      # lcars node is amd64.
+      - name: Build and push
+        run: >-
+          buildctl build --frontend dockerfile.v0
+          --local context=. --local dockerfile=.
+          --opt platform=linux/amd64
+          --progress plain
+          --output "type=image,\"name=registry.heddings.us/pingdat:latest,registry.heddings.us/pingdat:sha-${GITHUB_SHA::7}-${GITHUB_RUN_NUMBER}\",push=true"
+          --metadata-file /tmp/meta.json
+      - name: Digest
+        run: node -e 'console.log(require("/tmp/meta.json")["containerimage.digest"])'
